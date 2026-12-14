@@ -158,6 +158,12 @@
     var y = 0;
     for (var n = el; n; n = n.offsetParent) y += n.offsetTop;
     var top = id === "main" ? 0 : y - landOffset();
+    var reach = top + window.innerHeight;
+    document.querySelectorAll(".reveal:not(.in)").forEach(function (r) {
+      var ry = 0;
+      for (var m = r; m; m = m.offsetParent) ry += m.offsetTop;
+      if (ry < reach) r.classList.add("in", "instant");
+    });
     var after = id === "main" ? function () {} : function () { flash(el); };
     (glideTo || nativeTo)(top, after);
     if (history.replaceState) history.replaceState(null, "", "#" + id);
@@ -223,5 +229,60 @@
         window.location.href = "mailto:" + email;
       }
     });
+  }
+
+  /* ---------- Glass cursor ----------
+     A rounded glass triangle that follows the mouse with a short, smooth
+     lag and tilts with horizontal speed. Grows and takes the tile's accent
+     over anything clickable. Fine pointers only; touch keeps the system UI. */
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    var SHAPE = "M4.32 3.48Q3 3 3.48 4.32Q7.5 11.8 9.02 19.68Q9.5 21 10.49 20.01Q14.23 14.23 20.01 10.49Q21 9.5 19.68 9.02Q11.8 7.5 4.32 3.48Z";
+    var cur = document.createElement("div");
+    cur.className = "gcursor";
+    cur.setAttribute("aria-hidden", "true");
+    cur.innerHTML =
+      '<svg viewBox="0 0 24 24"><defs><linearGradient id="gc-glass" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".55" stop-color="#fff" stop-opacity=".16"/>' +
+      '<stop offset="1" stop-color="#fff" stop-opacity=".34"/></linearGradient></defs>' +
+      '<path class="gc-fill" d="' + SHAPE + '"/><path class="gc-edge" d="' + SHAPE + '"/>' +
+      '<path class="gc-shine" d="M5.6 6.2Q7.6 10.4 8.7 14.6"/></svg>';
+    document.body.appendChild(cur);
+
+    var TIP = 3.5;                    // the tip's offset inside the 28px box
+    var tx = 0, ty = 0, cx = 0, cy = 0, tilt = 0, tiltT = 0, lastX = 0, cRaf = 0, cLast = 0, started = false;
+
+    var paint = function () {
+      cur.style.transform = "translate3d(" + (cx - TIP).toFixed(1) + "px," + (cy - TIP).toFixed(1) + "px,0) rotate(" + tilt.toFixed(2) + "deg)";
+    };
+    var loop = function (now) {
+      var dt = Math.min(48, now - cLast); cLast = now;
+      var k = reduceMotion.matches ? 1 : 1 - Math.exp(-dt / 26);
+      cx += (tx - cx) * k; cy += (ty - cy) * k;
+      tiltT *= Math.exp(-dt / 90);    // horizontal-speed tilt relaxes back to upright
+      tilt += (tiltT - tilt) * (reduceMotion.matches ? 1 : 1 - Math.exp(-dt / 70));
+      paint();
+      if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.1 || Math.abs(tilt) > 0.05) cRaf = requestAnimationFrame(loop);
+      else { cx = tx; cy = ty; tilt = 0; paint(); cRaf = 0; }
+    };
+
+    window.addEventListener("mousemove", function (e) {
+      tx = e.clientX; ty = e.clientY;
+      if (!started) { started = true; cx = tx; cy = ty; root.classList.add("cursor-on"); }
+      if (!reduceMotion.matches) tiltT = Math.max(-16, Math.min(16, tiltT + (e.clientX - lastX) * 0.35));
+      lastX = e.clientX;
+      cur.classList.add("is-visible");
+      if (!cRaf) { cLast = performance.now(); cRaf = requestAnimationFrame(loop); }
+    }, { passive: true });
+
+    document.addEventListener("mouseover", function (e) {
+      var hit = e.target.closest && e.target.closest("a, button, [role='button'], label, summary");
+      cur.classList.toggle("is-link", !!hit);
+      var tileEl = hit && hit.closest("[style*='--acc']");
+      var acc = tileEl ? getComputedStyle(tileEl).getPropertyValue("--acc").trim() : "";
+      if (acc) cur.style.setProperty("--cur", acc); else cur.style.removeProperty("--cur");
+    });
+    document.addEventListener("mouseout", function (e) { if (!e.relatedTarget) cur.classList.remove("is-visible"); });
+    window.addEventListener("mousedown", function () { cur.classList.add("is-down"); });
+    window.addEventListener("mouseup", function () { cur.classList.remove("is-down"); });
   }
 })();

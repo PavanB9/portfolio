@@ -239,7 +239,7 @@
       </section>
 
       <section class="tile clock rise" style="--i:1" aria-label="Local time">
-        <div class="art" aria-hidden="true"></div>
+        <div class="art" aria-hidden="true"><span class="glow glow--a"></span><span class="glow glow--b"></span><span class="glow glow--c"></span></div>
         <div class="clock__top">
           <span class="label">New Jersey</span>
           <button class="pill" id="copyEmail" type="button">Copy email</button>
@@ -274,12 +274,13 @@
           <div class="t-exp__head">
             <svg class="logo" aria-hidden="true"><use href="#b-brief"/></svg>
             <h2 class="tile__name">Experience</h2>
+            <a class="more" href="#experience">Full history ↓</a>
           </div>
-          <ul class="xlist">
-            <li><a href="#x-hyflix"><span class="mono-badge" style="--c:#7c9cff">H</span><span><b>Hyflix AI</b><small>Software Engineer Intern</small></span><time>2026</time></a></li>
-            <li><a href="#x-ccs"><span class="mono-badge" style="--c:#4fd1a5">C</span><span><b>CCS Materials</b><small>AI &amp; Data Engineering Intern</small></span><time>2025</time></a></li>
-            <li><a href="#x-motate"><span class="mono-badge" style="--c:#ff9f5a">M</span><span><b>Motate</b><small>Software Engineer Intern</small></span><time>2025</time></a></li>
-          </ul>
+          <div class="xminis">
+            <a class="xmini" href="#x-hyflix" style="--c:#7c9cff"><span class="mono-badge">H</span><b>Hyflix AI</b><small>SWE Intern</small><time>2026</time></a>
+            <a class="xmini" href="#x-ccs" style="--c:#4fd1a5"><span class="mono-badge">C</span><b>CCS Materials</b><small>AI &amp; Data Intern</small><time>2025</time></a>
+            <a class="xmini" href="#x-motate" style="--c:#ff9f5a"><span class="mono-badge">M</span><b>Motate</b><small>SWE Intern</small><time>2025</time></a>
+          </div>
         </div>
 
         <a class="tile tile--art t-mac rise" style="--i:4;--acc:#ffb066" href="#p-macstream" aria-label="Macstream: see the project">
@@ -293,7 +294,20 @@
           </div>
         </a>
 
-        <a class="tile tile--art t-gh rise" style="--i:5;--acc:#3ee08f" href="https://github.com/PavanB9" target="_blank" rel="noopener" aria-label="GitHub profile">
+        <div class="tile tile--art t-projects rise" style="--i:5;--acc:#ff7a52">
+          <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-redsun"/></svg></div>
+          <span class="label">Projects</span>
+          <a class="t-projects__cta" href="#projects">
+            <h2 class="tile__name tile__name--xl">Things I've built</h2>
+            <span class="bigarrow" aria-hidden="true"><svg><use href="#i-arrow-down"/></svg></span>
+          </a>
+          <nav class="pnames" aria-label="Jump to a project">
+            <span class="label">Jump to</span>
+            <div class="chips"><a class="chip" href="#p-trialo">Trialo</a><a class="chip" href="#p-macstream">Macstream</a><a class="chip" href="#p-carmanualrag">CarManualRAG</a><a class="chip" href="#p-camheart">CamHeart</a><a class="chip" href="#p-gesture-guard">Gesture Guard</a><a class="chip" href="#p-invtrenddb">InvTrendDB</a><a class="chip" href="#p-robotype">RoboType</a><a class="chip" href="#p-pkc-monitor">PKC Monitor</a><a class="chip" href="#p-simplescrollsc">SimpleScrollSC</a><a class="chip" href="#p-discord-emoji-gif-bot">Discord Emoji GIF Bot</a><a class="chip" href="#p-vidgif">VidGif</a></div>
+          </nav>
+        </div>
+
+        <a class="tile tile--art t-gh rise" style="--i:6;--acc:#3ee08f" href="https://github.com/PavanB9" target="_blank" rel="noopener" aria-label="GitHub profile">
           <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-aurora"/></svg></div>
           <span class="label">GitHub</span>
           <span class="go" aria-hidden="true"><svg width="14" height="14"><use href="#i-go"/></svg></span>
@@ -304,7 +318,7 @@
           </div>
         </a>
 
-        <a class="tile tile--art rise" style="--i:6;--acc:#4d9bff" href="https://linkedin.com/in/pavankbl/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
+        <a class="tile tile--art t-li rise" style="--i:7;--acc:#4d9bff" href="https://linkedin.com/in/pavankbl/" target="_blank" rel="noopener" aria-label="LinkedIn profile">
           <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-beams"/></svg></div>
           <svg class="logo" aria-hidden="true"><use href="#b-in"/></svg>
           <span class="go" aria-hidden="true"><svg width="14" height="14"><use href="#i-go"/></svg></span>
@@ -314,7 +328,7 @@
           </div>
         </a>
 
-        <div class="tile tile--art rise" style="--i:7;--acc:#ff5468">
+        <div class="tile tile--art t-edu rise" style="--i:8;--acc:#ff5468">
           <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-campus"/></svg></div>
           <svg class="logo" aria-hidden="true"><use href="#b-cap"/></svg>
           <div class="tile__body">
@@ -323,16 +337,7 @@
           </div>
         </div>
 
-        <a class="tile tile--art t-projects rise" style="--i:8;--acc:#ff7a52" href="#projects">
-          <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-redsun"/></svg></div>
-          <span class="label">Projects</span>
-          <div class="tile__body t-projects__cta">
-            <h2 class="tile__name tile__name--xl">Things I've built</h2>
-            <span class="bigarrow" aria-hidden="true"><svg><use href="#i-arrow-down"/></svg></span>
-          </div>
-        </a>
-
-        <a class="tile tile--art rise" style="--i:9;--acc:#ff6b6b" href="mailto:pavanbandla99@gmail.com" aria-label="Email Pavan">
+        <a class="tile tile--art t-mail rise" style="--i:9;--acc:#ff6b6b" href="mailto:pavanbandla99@gmail.com" aria-label="Email Pavan">
           <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-clouds"/></svg></div>
           <svg class="logo" aria-hidden="true"><use href="#b-gmail"/></svg>
           <span class="go" aria-hidden="true"><svg width="14" height="14"><use href="#i-go"/></svg></span>
@@ -342,12 +347,19 @@
           </div>
         </a>
 
-        <a class="tile tile--art rise" style="--i:10;--acc:#ff5fd2" href="#skills">
+        <a class="tile tile--art t-skills rise" style="--i:10;--acc:#ff5fd2" href="#skills" aria-label="Skills: see the full toolbox">
           <div class="art" aria-hidden="true"><svg class="scene"><use href="#s-synth"/></svg></div>
-          <svg class="logo" aria-hidden="true"><use href="#b-code"/></svg>
-          <div class="tile__body">
-            <span class="label">Skills</span>
-            <h3 class="tile__name">Python, TS, Java</h3>
+          <div class="t-skills__head">
+            <svg class="logo" aria-hidden="true"><use href="#b-code"/></svg>
+            <div>
+              <span class="label">Skills</span>
+              <h3 class="tile__name">Languages, frameworks, data &amp; tools</h3>
+            </div>
+            <span class="go" aria-hidden="true"><svg width="14" height="14"><use href="#i-go"/></svg></span>
+          </div>
+          <div class="marquee" aria-label="Some of my skills">
+            <div class="marquee__track"><div class="marquee__set"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">C#</span><span class="chip">Swift</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">FastAPI</span></div><div class="marquee__set" aria-hidden="true"><span class="chip">Python</span><span class="chip">Java</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">C#</span><span class="chip">Swift</span><span class="chip">SQL</span><span class="chip">HTML / CSS</span><span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">FastAPI</span></div></div>
+            <div class="marquee__track marquee__track--rev"><div class="marquee__set"><span class="chip">Streamlit</span><span class="chip">REST APIs</span><span class="chip">.NET</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Plotly</span><span class="chip">scikit-learn</span><span class="chip">Git</span><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Supabase</span><span class="chip">OpenAI API</span></div><div class="marquee__set" aria-hidden="true"><span class="chip">Streamlit</span><span class="chip">REST APIs</span><span class="chip">.NET</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Plotly</span><span class="chip">scikit-learn</span><span class="chip">Git</span><span class="chip">Linux</span><span class="chip">Docker</span><span class="chip">Supabase</span><span class="chip">OpenAI API</span></div></div>
           </div>
         </a>
       </div>
@@ -371,9 +383,9 @@
             <div class="badges"><span class="badge badge--gold">🏆 HackRU Winner</span><span class="badge badge--live">Live demo</span></div>
             <h3>Trialo</h3>
             <p>
-              Clinical trial pre-screening by voice, built with a team at HackRU for the Regeneron and ElevenLabs
+              <strong>Clinical trial pre-screening by voice</strong>, built with a team at HackRU for the Regeneron and ElevenLabs
               tracks. A coordinator shares a link or QR code, a participant talks with Ollie, an animated penguin
-              voice agent, and the research team gets structured answers and a preliminary match summary on a
+              voice agent, and the research team gets <strong>structured answers and a preliminary match summary</strong> on a
               live dashboard. Synthetic demo data only.
             </p>
             <div class="chips"><span class="chip">Next.js</span><span class="chip">TypeScript</span><span class="chip">Supabase</span><span class="chip">ElevenLabs</span></div>
@@ -390,9 +402,9 @@
           <div class="pcard__body">
             <h3>Macstream</h3>
             <p>
-              See and control your MacBook from a Windows PC over one Ethernet cable. The Mac's screen is
-              hardware-encoded with VideoToolbox and GPU-decoded on the PC, for native resolution at about
-              60 fps with a few ms of delay. Pairs once with a 6-digit code, then everything is encrypted,
+              See and control your MacBook from a Windows PC over <strong>one Ethernet cable</strong>. The Mac's screen is
+              hardware-encoded with VideoToolbox and GPU-decoded on the PC, for <strong>native resolution at about
+              60 fps</strong> with a few ms of delay. Pairs once with a 6-digit code, then everything is encrypted,
               wired only, no cloud.
             </p>
             <div class="chips"><span class="chip">Swift</span><span class="chip">C# / .NET</span><span class="chip">VideoToolbox</span><span class="chip">FFmpeg</span></div>
@@ -406,8 +418,8 @@
             <h3>CarManualRAG</h3>
             <p>
               A RAG chat app that answers car questions straight from your own owner's manual PDF, with
-              clickable page citations instead of generic or hallucinated answers. Backed by a real eval
-              suite (retrieval accuracy, correctness, faithfulness) and a tuning dashboard. Ships with
+              <strong>clickable page citations</strong> instead of generic or hallucinated answers. Backed by a <strong>real eval
+              suite</strong> (retrieval accuracy, correctness, faithfulness) and a tuning dashboard. Ships with
               Docker Compose for a one-command start.
             </p>
             <div class="chips"><span class="chip">Python</span><span class="chip">FastAPI</span><span class="chip">RAG</span><span class="chip">React</span><span class="chip">Docker</span></div>
@@ -421,9 +433,9 @@
             <div class="badges"><span class="badge badge--live">Live demo</span></div>
             <h3>CamHeart</h3>
             <p>
-              A webcam HUD that estimates heart rate, breathing rate, and a stress proxy in real time using
+              A webcam HUD that estimates <strong>heart rate, breathing rate, and a stress proxy</strong> in real time using
               rPPG: tiny per-frame shifts in skin color from each heartbeat, recovered through a POS, bandpass,
-              and FFT pipeline. Runs fully in-browser, so no video ever leaves your machine.
+              and FFT pipeline. Runs <strong>fully in-browser</strong>, so no video ever leaves your machine.
             </p>
             <div class="chips"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Vite</span><span class="chip">MediaPipe</span></div>
             <div class="links">
@@ -439,7 +451,7 @@
             <h3>Gesture Guard</h3>
             <p>
               A local, real-time webcam privacy guard for video calls. Detects yawning, face-touching, and
-              background intrusion, then blurs the feed or shows a Be Right Back screen instantly. Nothing
+              background intrusion, then <strong>blurs the feed or shows a Be Right Back screen</strong> instantly. Nothing
               leaves the machine.
             </p>
             <div class="chips"><span class="chip">Tauri</span><span class="chip">React</span><span class="chip">Python</span><span class="chip">MediaPipe</span></div>
@@ -454,7 +466,7 @@
             <h3>InvTrendDB</h3>
             <p>
               Interactive inventory analytics dashboard with automated data cleaning, weekly trend charts,
-              and Z-score anomaly detection (global &amp; per-SKU modes) for spotting unusual quantities and delays.
+              and <strong>Z-score anomaly detection</strong> (global &amp; per-SKU modes) for spotting unusual quantities and delays.
             </p>
             <div class="chips"><span class="chip">Python</span><span class="chip">Streamlit</span><span class="chip">Pandas</span><span class="chip">Plotly</span></div>
             <div class="links">
@@ -469,7 +481,7 @@
           <div class="pcard__body">
             <h3>RoboType</h3>
             <p>
-              A desktop typing simulator that reproduces human input: variable speeds, realistic typos with
+              A desktop typing simulator that <strong>reproduces human input</strong>: variable speeds, realistic typos with
               auto-corrections, and natural pauses at punctuation. Built with Swing and <code>java.awt.Robot</code>,
               shipped as a runnable JAR.
             </p>
@@ -484,7 +496,7 @@
             <h3>PKC Monitor</h3>
             <p>
               Lightweight Windows tool that watches a storefront for virtual-queue activation and new arrivals,
-              firing native notifications, sound alerts, and Discord webhooks. Read-only, privacy-first, and tray-friendly.
+              firing <strong>native notifications, sound alerts, and Discord webhooks</strong>. Read-only, privacy-first, and tray-friendly.
             </p>
             <div class="chips"><span class="chip">Python</span><span class="chip">Requests</span><span class="chip">Webhooks</span></div>
             <div class="links"><a href="https://github.com/PavanB9/pkc-monitor" target="_blank" rel="noopener"><svg width="13" height="13"><use href="#i-gh"/></svg> Source</a></div>
@@ -496,8 +508,8 @@
           <div class="pcard__body">
             <h3>SimpleScrollSC</h3>
             <p>
-              A scrolling screenshot tool that captures a window section by section and stitches it into one
-              high-resolution image. Point-and-click window picking, PNG/JPEG output, fully offline, no telemetry.
+              A scrolling screenshot tool that captures a window section by section and <strong>stitches it into one
+              high-resolution image</strong>. Point-and-click window picking, PNG/JPEG output, fully offline, no telemetry.
             </p>
             <div class="chips"><span class="chip">C#</span><span class="chip">.NET 8</span><span class="chip">Desktop</span></div>
             <div class="links"><a href="https://github.com/PavanB9/SimpleScrollSC" target="_blank" rel="noopener"><svg width="13" height="13"><use href="#i-gh"/></svg> Source</a></div>
@@ -509,7 +521,7 @@
           <div class="pcard__body">
             <h3>Discord Emoji GIF Bot</h3>
             <p>
-              A Discord bot that fakes animated emoji by rapidly editing a message through frame sequences.
+              A Discord bot that <strong>fakes animated emoji</strong> by rapidly editing a message through frame sequences.
               Slash-command driven with multiple moods, per-user rate limiting, and minimal gateway permissions.
             </p>
             <div class="chips"><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">discord.js</span></div>
@@ -522,8 +534,8 @@
           <div class="pcard__body">
             <h3>VidGif</h3>
             <p>
-              A clean video-to-GIF maker for macOS and Windows. Trims a clip and runs a two-pass ffmpeg
-              palette generation and dithering pipeline for sharp, small GIFs instead of the usual
+              A clean video-to-GIF maker for macOS and Windows. Trims a clip and runs a <strong>two-pass ffmpeg
+              palette generation and dithering pipeline</strong> for sharp, small GIFs instead of the usual
               banded 216-color output.
             </p>
             <div class="chips"><span class="chip">Electron</span><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">ffmpeg</span></div>
@@ -563,7 +575,7 @@
             <ul>
               <li>Built full-stack features for an LLM agent platform, connecting the web interface to REST APIs supporting chat, document retrieval, and agent tool execution.</li>
               <li>Built backend integrations letting AI agents query SQL data and call APIs, with structured JSON and error handling.</li>
-              <li>Added input validation, authenticated API access, and least-privilege database permissions for secure agent tool calls.</li>
+              <li>Added input validation, authenticated API access, and <strong>least-privilege database permissions</strong> for secure agent tool calls.</li>
             </ul>
             <div class="chips"><span class="chip">LLM Agents</span><span class="chip">REST APIs</span><span class="chip">SQL</span><span class="chip">Security</span></div>
           </div>
@@ -578,7 +590,7 @@
           <div>
             <h3>AI &amp; Data Engineering Intern</h3>
             <ul>
-              <li>Designed and built an AI agent (Python, OpenAI API) that autonomously ingests 300+ daily shipment records, cleans and aggregates them, and generates trend summaries and delay alerts, replacing a manual weekly Excel workflow.</li>
+              <li>Designed and built an AI agent (Python, OpenAI API) that autonomously ingests <strong>300+ daily shipment records</strong>, cleans and aggregates them, and generates trend summaries and delay alerts, <strong>replacing a manual weekly Excel workflow</strong>.</li>
               <li>Extended the agent to cross-reference shipment data against system records, flagging discrepancies and digitizing paper logs into a searchable tracker.</li>
             </ul>
             <div class="chips"><span class="chip">Python</span><span class="chip">OpenAI API</span><span class="chip">Data Engineering</span></div>
@@ -595,7 +607,7 @@
             <h3>Software Engineer Intern</h3>
             <ul>
               <li>Built and shipped responsive React/JavaScript components for a web-based analytics dashboard, converting designs into reusable, accessible UI and integrating REST APIs to display live data.</li>
-              <li>Prototyped an OpenAI API-powered reporting tool cutting manual report-prep time by 50%, while working in an agile Git/GitHub branch-workflow team across frontend and backend tasks.</li>
+              <li>Prototyped an OpenAI API-powered reporting tool cutting manual report-prep time by <strong>50%</strong>, while working in an agile Git/GitHub branch-workflow team across frontend and backend tasks.</li>
             </ul>
             <div class="chips"><span class="chip">React</span><span class="chip">JavaScript</span><span class="chip">OpenAI API</span><span class="chip">Git</span></div>
           </div>
@@ -629,8 +641,7 @@
         <div class="tile sec__head reveal">
           <div class="art" aria-hidden="true"></div>
           <div>
-            <span class="label">Certifications</span>
-            <h2 id="certsTitle">Continuous learning</h2>
+            <h2 id="certsTitle">Certifications</h2>
           </div>
         </div>
       </section>
