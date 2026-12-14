@@ -74,7 +74,7 @@ a.tile:hover { border-color: var(--line-2); }
 a.tile:hover .art, .pcard:hover .art { transform: scale(1.04); }
 .tile--art::after { /* legibility scrim at the bottom */
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.35) 42%, rgba(0, 0, 0, 0.05) 70%);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.3) 40%, rgba(0, 0, 0, 0) 68%);
 }
 
 .label {
@@ -184,96 +184,57 @@ button.pill:hover, a.pill:hover { background: rgba(255, 255, 255, 0.16); }
 .tile__icon { width: 30px; height: 30px; margin-bottom: 12px; }
 
 /* experience list (like a post list) */
-.t-exp .label { margin-bottom: auto; padding-bottom: 14px; }
-.xlist { display: grid; }
-.xlist a { display: block; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.xlist li:first-child a { padding-top: 0; }
-.xlist time { display: block; font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-bottom: 3px; }
-.xlist b { font-weight: 600; font-size: 0.95rem; }
-.xlist small { display: block; color: var(--muted); font-size: 0.82rem; }
-.xlist a:hover b { text-decoration: underline; text-underline-offset: 3px; }
-.more { display: inline-block; margin-top: 12px; font-size: 0.86rem; font-weight: 600; }
+.xlist { display: grid; gap: 8px; }
+.xlist a {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); border: 1px solid var(--line);
+  transition: background 0.2s;
+}
+.xlist a:hover { background: rgba(255, 255, 255, 0.1); }
+.xlist b { display: block; font-weight: 600; font-size: 1rem; line-height: 1.2; }
+.xlist small { display: block; color: var(--muted); font-size: 0.8rem; }
+.xlist time { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); }
 
-/* ---------- Scenes (pure CSS art) ---------- */
-/* voice: teal dusk with a waveform (Trialo) */
-.art--voice { background:
-  radial-gradient(55% 60% at 78% 30%, rgba(255, 214, 140, 0.35), transparent 70%),
-  radial-gradient(70% 70% at 10% 10%, rgba(30, 120, 110, 0.55), transparent 70%),
-  linear-gradient(165deg, #0a2f33 0%, #13504a 45%, #4b6a3c 78%, #a08a4b 100%); }
-.wave { position: absolute; right: 6%; top: 14%; width: 58%; height: 42%; color: rgba(255, 255, 255, 0.5); }
+/* ---------- Scenes: layered vector illustrations from the SVG sprite ---------- */
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+.art::after { /* film grain, a static texture (rasterised once) */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0.16;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
 
-/* starfield with a violet nebula (experience) */
-.art--stars { background:
-  radial-gradient(1px 1px at 12% 18%, #fff 50%, transparent 51%),
-  radial-gradient(1px 1px at 32% 64%, #fff 50%, transparent 51%),
-  radial-gradient(1.5px 1.5px at 54% 26%, #fff 50%, transparent 51%),
-  radial-gradient(1px 1px at 71% 48%, #fff 50%, transparent 51%),
-  radial-gradient(1px 1px at 86% 14%, #fff 50%, transparent 51%),
-  radial-gradient(1.5px 1.5px at 22% 86%, #fff 50%, transparent 51%),
-  radial-gradient(1px 1px at 92% 78%, #fff 50%, transparent 51%),
-  radial-gradient(1px 1px at 44% 8%, #fff 50%, transparent 51%),
-  radial-gradient(60% 50% at 75% 20%, rgba(150, 70, 220, 0.5), transparent 70%),
-  radial-gradient(50% 40% at 20% 35%, rgba(40, 90, 230, 0.45), transparent 70%),
-  #04040d; }
+/* big "app icon": tells you what a tile is before you read anything */
+.appicon {
+  display: grid; place-items: center; flex: none;
+  width: 52px; height: 52px; border-radius: 15px; margin-bottom: 14px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.08));
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 24px -10px rgba(0, 0, 0, 0.7);
+  color: #fff; transition: transform 0.5s var(--ease);
+}
+.appicon svg { width: 28px; height: 28px; }
+.appicon--xl { width: 76px; height: 76px; border-radius: 22px; margin-bottom: 18px; }
+.appicon--xl svg { width: 40px; height: 40px; }
+a.tile:hover .appicon { transform: translateY(-3px) scale(1.04); }
 
-/* eclipse ring over a hazy hill (Macstream) */
-.art--eclipse { background:
-  radial-gradient(circle at 58% 30%, transparent 0 15%, rgba(255, 238, 205, 0.95) 15.6%, rgba(255, 196, 130, 0.4) 18%, transparent 30%),
-  radial-gradient(120% 55% at 50% 100%, #3e4d3a 0%, #1d2620 45%, transparent 70%),
-  linear-gradient(180deg, #06070a 0%, #121614 60%, #2f3a2d 100%); }
+.tile__name { font-size: clamp(1.2rem, 1.55vw, 1.55rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; }
+.tile__name--xl { font-size: clamp(2rem, 3.4vw, 3.2rem); letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px; }
+.tile__name + .tile__sub { margin-top: 4px; }
+.tile .tile__sub { font-size: 0.9rem; color: rgba(255, 255, 255, 0.78); max-width: 34ch; }
+.label--gold { color: var(--gold); }
 
-/* vertical light streaks (GitHub) */
-.art--streaks { background:
-  linear-gradient(to bottom, transparent 30%, rgba(0, 0, 0, 0.85) 100%),
-  linear-gradient(90deg, #02100a 0%, #0c4a2e 12%, #031109 20%, #1d7a4a 31%, #041a10 38%, #0f5d55 52%, #020a08 60%, #2d6b3a 72%, #03120b 80%, #145a6b 92%, #020806 100%); }
+/* experience tile: header row + three plain rows */
+.t-exp__head { display: flex; align-items: center; gap: 14px; margin-bottom: auto; padding-bottom: 14px; }
+.t-exp__head .appicon { margin-bottom: 0; }
+.mono-badge {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; flex: none;
+  font-family: var(--mono); font-weight: 600; font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.12); border: 1px solid var(--line-2);
+}
 
-/* blue beams (LinkedIn) */
-.art--beams { background:
-  linear-gradient(to bottom, transparent 40%, rgba(0, 0, 0, 0.8) 100%),
-  linear-gradient(90deg, #020714 0%, #0d2a6b 18%, #030a1c 28%, #1b4fae 44%, #04102a 54%, #0e2f7a 70%, #020714 84%, #143b8c 100%); }
-
-/* ember glow (education) */
-.art--ember { background:
-  radial-gradient(70% 70% at 100% 100%, rgba(220, 120, 50, 0.45), transparent 70%),
-  radial-gradient(60% 60% at 0% 0%, rgba(120, 40, 30, 0.35), transparent 70%),
-  #0d0705; }
-
-/* steel ribbon (email) */
-.art--steel { background:
-  radial-gradient(90% 40% at 50% 0%, rgba(170, 185, 210, 0.35), transparent 70%),
-  linear-gradient(160deg, #0b0d12 0%, #1a1f2b 55%, #090a0d 100%); }
-
-/* violet haze (skills) */
-.art--violet { background:
-  radial-gradient(80% 70% at 100% 0%, rgba(140, 80, 255, 0.4), transparent 70%),
-  radial-gradient(60% 60% at 0% 100%, rgba(255, 80, 160, 0.25), transparent 70%),
-  #08060f; }
-
-/* big red sun over clouds (projects) */
-.art--sun { background:
-  radial-gradient(60% 18% at 30% 88%, rgba(255, 150, 160, 0.35), transparent 70%),
-  radial-gradient(55% 16% at 78% 82%, rgba(255, 130, 140, 0.3), transparent 70%),
-  radial-gradient(circle at 50% 50%, #e2553c 0 22%, #b8352b 26%, rgba(150, 30, 30, 0.6) 30%, transparent 45%),
-  linear-gradient(180deg, #0c0406 0%, #2a0b10 55%, #5a1d22 100%); }
-
-/* extra scenes for project cards */
-.art--ocean { background:
-  radial-gradient(60% 50% at 30% 100%, rgba(40, 170, 200, 0.45), transparent 70%),
-  linear-gradient(180deg, #03101a 0%, #08324a 60%, #0f5a6e 100%); }
-.art--rose { background:
-  radial-gradient(60% 60% at 70% 30%, rgba(255, 110, 150, 0.45), transparent 70%),
-  linear-gradient(160deg, #12050b 0%, #3a0f25 60%, #13050d 100%); }
-.art--amber { background:
-  radial-gradient(circle at 70% 70%, rgba(255, 200, 90, 0.55) 0 10%, transparent 40%),
-  linear-gradient(180deg, #120c03 0%, #3b2709 60%, #6b4512 100%); }
-.art--grid { background:
-  linear-gradient(rgba(120, 200, 255, 0.12) 1px, transparent 1px) 0 0 / 22px 22px,
-  linear-gradient(90deg, rgba(120, 200, 255, 0.12) 1px, transparent 1px) 0 0 / 22px 22px,
-  radial-gradient(70% 70% at 50% 100%, rgba(40, 120, 200, 0.45), transparent 70%),
-  #030912; }
-.art--mint { background:
-  radial-gradient(70% 60% at 20% 20%, rgba(80, 220, 170, 0.35), transparent 70%),
-  linear-gradient(170deg, #03110d 0%, #0b3a2e 70%, #06221a 100%); }
+/* project card art: scene with a centred icon */
+.pcard__art { display: grid; place-items: center; }
+.pcard__art .appicon { position: relative; z-index: 1; margin: 0; }
+.pcard__art .scene { will-change: transform; }
 
 /* ============================================================
    Sections below the fold
@@ -359,6 +320,10 @@ button.pill:hover, a.pill:hover { background: rgba(255, 255, 255, 0.16); }
   .rise { animation: rise 0.7s var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
   @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .js .reveal { opacity: 0; transform: translateY(36px) scale(0.985); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); transition-delay: var(--d, 0ms); }
+  .js .reveal.in { opacity: 1; transform: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .art { transition: none; }
@@ -397,4 +362,7 @@ button.pill:hover, a.pill:hover { background: rgba(255, 255, 255, 0.16); }
   .pcard--wide { grid-column: auto; }
   .history li { grid-template-columns: 74px 1fr; }
   .tile__title:not(.tile__title--sm) { font-size: 1.55rem; }
+  .appicon--xl { width: 64px; height: 64px; border-radius: 19px; }
+  .appicon--xl svg { width: 34px; height: 34px; }
+  .tile__name--xl { font-size: 2.2rem; }
 }
