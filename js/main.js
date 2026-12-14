@@ -37,9 +37,10 @@
   function tick() {
     var now = new Date();
     if (timeEl) {
-      timeEl.textContent = new Intl.DateTimeFormat("en-US", {
+      var hm = new Intl.DateTimeFormat("en-US", {
         timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).format(now);
+      }).format(now).split(":");
+      timeEl.innerHTML = hm[0] + '<span class="colon">:</span>' + hm[1];
     }
     if (diffEl) {
       // visitor offset in minutes east of UTC (getTimezoneOffset is west-positive)
@@ -109,42 +110,51 @@
     window.addEventListener("scroll", function () { if (!raf) target = current = window.scrollY; }, { passive: true });
   }
 
-  /* ---------- In-page links: land near the top, then highlight ----------
-     Targets stop a little below the top edge (not flush), then the card
-     glows and pulses once so it is obvious which one you jumped to. */
+  /* ---------- In-page links: land near the top, then spotlight ----------
+     Targets stop a little below the top edge (not flush). As the card
+     arrives (before the scroll has fully settled) a beam sweeps around its
+     border, it lifts and settles, and the cards around it dim for a beat. */
   var landOffset = function () { return Math.round(Math.min(140, window.innerHeight * 0.14)); };
+  var mainEl = document.querySelector(".main");
 
-  // a section jump highlights its header card; anything else highlights itself
-  var flashTarget = function (el) {
+  // a section jump spotlights its header card; anything else spotlights itself
+  var landTarget = function (el) {
     if (el.classList.contains("tile")) return el;
     return el.querySelector(".tile") || el;
   };
-  var flash = function (el) {
-    var t = flashTarget(el);
-    t.classList.add("in");          // make sure a not-yet-revealed card is visible
-    t.classList.remove("flash");
-    void t.offsetWidth;             // restart the animation on repeat clicks
-    t.classList.add("flash");
-    t.addEventListener("animationend", function done() { t.classList.remove("flash"); t.removeEventListener("animationend", done); });
+  var spotTimer = 0;
+  var land = function (el) {
+    var t = landTarget(el);
+    t.classList.add("in");                 // a not-yet-revealed card is shown at once
+    t.classList.remove("landing");
+    void t.offsetWidth;                    // restart on repeat clicks
+    t.classList.add("landing");
+    if (mainEl) {
+      mainEl.classList.add("spot");
+      clearTimeout(spotTimer);
+      spotTimer = setTimeout(function () { mainEl.classList.remove("spot"); }, 900);
+    }
+    setTimeout(function () { t.classList.remove("landing"); }, 1700);
   };
 
-  // native fallback (touch, reduced motion): smooth scroll, flash when it stops
-  var nativeTo = function (y, cb) {
-    var to = clamp(y);
-    if (Math.abs(window.scrollY - to) < 2) { cb(); return; }
-    window.scrollTo({ top: to, behavior: reduceMotion.matches ? "auto" : "smooth" });
-    var fired = false, timer;
-    var finish = function () {
-      if (fired) return; fired = true; clearTimeout(timer);
-      window.removeEventListener("scrollend", finish); cb();
+  // fire cb as the page closes in on y: within ~a fifth of the trip, or 140px
+  var whenNear = function (y, cb) {
+    var to = clamp(y), total = Math.abs(window.scrollY - to), done = false;
+    var fire = function () {
+      if (done) return; done = true;
+      window.removeEventListener("scroll", check); clearTimeout(guard); cb();
     };
-    window.addEventListener("scrollend", finish);
-    // browsers without scrollend: settle check
-    var lastY = -1;
-    timer = setTimeout(function poll() {
-      if (Math.abs(window.scrollY - lastY) < 1) finish();
-      else { lastY = window.scrollY; timer = setTimeout(poll, 120); }
-    }, 300);
+    var check = function () {
+      // close in, but never so early that the card is still below the screen
+      if (Math.abs(window.scrollY - to) <= Math.min(Math.max(140, total * 0.22), window.innerHeight * 0.4)) fire();
+    };
+    var guard = setTimeout(fire, 1500);    // never wait forever (interrupted scroll)
+    window.addEventListener("scroll", check, { passive: true });
+    check();
+  };
+
+  var nativeTo = function (y) {
+    window.scrollTo({ top: clamp(y), behavior: reduceMotion.matches ? "auto" : "smooth" });
   };
 
   document.addEventListener("click", function (e) {
@@ -158,14 +168,15 @@
     var y = 0;
     for (var n = el; n; n = n.offsetParent) y += n.offsetTop;
     var top = id === "main" ? 0 : y - landOffset();
+    // reveal everything along the way up front, so nothing fades in at the screen edge mid-glide
     var reach = top + window.innerHeight;
     document.querySelectorAll(".reveal:not(.in)").forEach(function (r) {
       var ry = 0;
       for (var m = r; m; m = m.offsetParent) ry += m.offsetTop;
       if (ry < reach) r.classList.add("in", "instant");
     });
-    var after = id === "main" ? function () {} : function () { flash(el); };
-    (glideTo || nativeTo)(top, after);
+    (glideTo || nativeTo)(top);
+    if (id !== "main") whenNear(top, function () { land(el); });
     if (history.replaceState) history.replaceState(null, "", "#" + id);
   });
 
