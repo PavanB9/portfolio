@@ -6,6 +6,12 @@
       "runtimeExecutable": "python",
       "runtimeArgs": ["serve.py", "8000"],
       "port": 8000
+    },
+    {
+      "name": "drawings-review",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8010", "--directory", "C:/Users/Maste/AppData/Local/Temp/claude/C--Users-Maste-Documents-Clud-Site/8b200b5d-7610-4a9e-8741-124d2a906718/scratchpad"],
+      "port": 8010
     }
   ]
 }

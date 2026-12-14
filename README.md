@@ -15,8 +15,8 @@ My personal Computer Science portfolio website.
 ```
 Site/
 ├── index.html      # all page content
-├── css/styles.css  # "liquid glass" design system, layout, animations, light/dark themes
-├── js/main.js      # typing effect, scroll reveals, active nav, theme toggle, mobile menu
+├── css/styles.css  # design tokens, spec-sheet layout, route + car, light/dark themes
+├── js/main.js      # scroll-progress car route, active nav, theme toggle, mobile menu
 ├── serve.py        # tiny local preview server (Python stdlib only)
 └── README.md
 ```

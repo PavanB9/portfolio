@@ -1,9 +1,11 @@
 /* ============================================================
-   Pavan Bandla — Portfolio interactions
+   Pavan Bandla, Portfolio interactions
    Vanilla JS · no dependencies
    ============================================================ */
 (function () {
   "use strict";
+
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- Footer year ---------- */
   var yearEl = document.getElementById("year");
@@ -24,13 +26,13 @@
     });
   }
 
-  /* ---------- Shrink nav on scroll ---------- */
+  /* ---------- Nav hairline once scrolled ---------- */
   var nav = document.getElementById("nav");
-  var onScroll = function () {
-    if (nav) nav.classList.toggle("is-scrolled", window.scrollY > 24);
+  var onNavScroll = function () {
+    if (nav) nav.classList.toggle("is-scrolled", window.scrollY > 8);
   };
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
+  onNavScroll();
+  window.addEventListener("scroll", onNavScroll, { passive: true });
 
   /* ---------- Mobile menu ---------- */
   var burger = document.getElementById("navBurger");
@@ -49,28 +51,12 @@
     navLinks.querySelectorAll("a").forEach(function (a) {
       a.addEventListener("click", closeMenu);
     });
-  }
-
-  /* ---------- Scroll-reveal ---------- */
-  var reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
-    var revObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry, i) {
-        if (entry.isIntersecting) {
-          // gentle stagger for siblings entering together
-          var delay = Math.min(i * 70, 280);
-          setTimeout(function () { entry.target.classList.add("in"); }, delay);
-          revObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-    reveals.forEach(function (el) { revObserver.observe(el); });
-  } else {
-    reveals.forEach(function (el) { el.classList.add("in"); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && navLinks.classList.contains("open")) { closeMenu(); burger.focus(); }
+    });
   }
 
   /* ---------- Active nav link via section observer ---------- */
-  var sections = document.querySelectorAll("main section[id]");
   var linkMap = {};
   document.querySelectorAll(".nav__links a").forEach(function (a) {
     linkMap[a.getAttribute("href").slice(1)] = a;
@@ -85,147 +71,88 @@
         }
       });
     }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach(function (s) { spyObserver.observe(s); });
+    document.querySelectorAll("main section[id]").forEach(function (s) { spyObserver.observe(s); });
   }
 
-  /* ---------- Hero typing effect ---------- */
-  var typed = document.getElementById("typed");
-  if (typed && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var phrases = [
-      "Computer Science student",
-      "Software Engineer",
-      "I build practical tools.",
-      "Data & automation."
-    ];
-    var pi = 0, ci = 0, deleting = false;
-    var tick = function () {
-      var word = phrases[pi];
-      typed.textContent = word.slice(0, ci);
-      if (!deleting) {
-        if (ci < word.length) { ci++; setTimeout(tick, 70 + Math.random() * 50); }
-        else { deleting = true; setTimeout(tick, 1500); }
-      } else {
-        if (ci > 0) { ci--; setTimeout(tick, 35); }
-        else { deleting = false; pi = (pi + 1) % phrases.length; setTimeout(tick, 350); }
-      }
-    };
-    tick();
-  } else if (typed) {
-    typed.textContent = "Computer Science student";
-  }
-
-  /* ---------- Pointer interactions: background + glass ---------- */
-  var finePointer = window.matchMedia("(pointer: fine)").matches;
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (finePointer && !reduceMotion) {
-    var blobs = document.querySelector(".blobs");
-    var glow = document.getElementById("cursorGlow");
-    var dot  = document.getElementById("cursorDot");
-    var ring = document.getElementById("cursorRing");
-    var interactiveSel = "a, button, .card, .icon-btn, .chip, .tag, .card__link, .card__badge, .profile";
-
-    // raw + smoothed (lerp) pointer in pixels; start centered
-    var px = window.innerWidth / 2, py = window.innerHeight / 2;
-    var gx = px, gy = py;           // glow (slow trail)
-    var rx = px, ry = py;           // ring (medium trail)
-    var bx = 0, by = 0, bxT = 0, byT = 0;       // smoothed pointer parallax
-    var sc = window.scrollY, scT = sc;           // smoothed scroll position
-    var t0 = performance.now();
-    var running = false;
-
-    // Take blob motion over from CSS so JS can combine drift + pointer + scroll.
-    // The .blobs CONTAINER stays locked to the viewport (never translated), so it
-    // always fills the screen and the background can never hard-cut on scroll —
-    // only the blobs inside it move.
-    var blobData = [];
-    if (blobs) {
-      Array.prototype.forEach.call(blobs.querySelectorAll(".blob"), function (el, i) {
-        el.style.animation = "none";
-        blobData.push({
-          el: el,
-          ax: 34 + i * 10, ay: 28 + i * 7,                        // drift amplitude (px)
-          fx: 0.00006 + i * 0.000018, fy: 0.00008 + i * 0.000013, // drift speed
-          ph: i * 1.7,                                            // phase
-          pd: 0.45 + i * 0.18,                                    // pointer depth
-          sd: [-0.18, 0.26, -0.24, 0.16][i] || 0.2               // scroll depth (mixed dirs)
-        });
-      });
-    }
-
-    var loop = function () {
-      var t = performance.now() - t0;
-      // ease toward targets for buttery motion
-      gx += (px - gx) * 0.12;  gy += (py - gy) * 0.12;
-      rx += (px - rx) * 0.22;  ry += (py - ry) * 0.22;
-      bx += (bxT - bx) * 0.08; by += (byT - by) * 0.08;
-      sc += (scT - sc) * 0.12;
-
-      if (dot)  dot.style.transform  = "translate(" + px + "px," + py + "px) translate(-50%,-50%)";
-      if (ring) ring.style.transform = "translate(" + rx + "px," + ry + "px) translate(-50%,-50%)";
-      if (glow) glow.style.transform = "translate(" + gx + "px," + gy + "px)";
-
-      // each blob = slow drift + pointer parallax + scroll parallax (mixed
-      // directions so color stays present throughout the page)
-      for (var i = 0; i < blobData.length; i++) {
-        var b = blobData[i];
-        var tx = Math.sin(t * b.fx + b.ph) * b.ax + bx * b.pd;
-        var ty = Math.cos(t * b.fy + b.ph) * b.ay + by * b.pd - sc * b.sd;
-        b.el.style.transform = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px)";
-      }
-      requestAnimationFrame(loop);
-    };
-    var kick = function () { if (!running) { running = true; requestAnimationFrame(loop); } };
-
-    window.addEventListener("scroll", function () { scT = window.scrollY; }, { passive: true });
-    kick();  // background motion is always on (drift + scroll + pointer)
-
-    window.addEventListener("mousemove", function (e) {
-      px = e.clientX; py = e.clientY;
-      // blob parallax: subtle drift from screen center
-      bxT = (px / window.innerWidth - 0.5) * 28;
-      byT = (py / window.innerHeight - 0.5) * 28;
-
-      document.body.classList.add("custom-cursor");
-      if (glow) glow.classList.add("on");
-
-      // ring expands over interactive elements
-      if (ring) {
-        var inter = e.target.closest && e.target.closest(interactiveSel);
-        ring.classList.toggle("grow", !!inter);
-      }
-
-      // glass spotlight: light up the panel under the cursor
-      var el = e.target.closest && e.target.closest(".glass");
-      if (el) {
-        var r = el.getBoundingClientRect();
-        el.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
-        el.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
-      }
-      kick();
-    }, { passive: true });
-
-    // restore normal cursor when the pointer leaves the window
-    document.addEventListener("mouseleave", function () {
-      if (glow) glow.classList.remove("on");
-      document.body.classList.remove("custom-cursor");
+  /* ---------- Route: car as scroll-progress indicator ----------
+     progress = scrollY / (scrollHeight - innerHeight), 0 at top, 1 at bottom.
+     The scroll handler only records the target; a rAF loop eases the car
+     toward it and stops itself once settled, so nothing runs while idle.
+     Layout (track width, checkpoint offsets) is measured only on resize.
+     Reduced motion: the car jumps straight to the target, no easing. */
+  var track = document.getElementById("routeTrack");
+  var car = document.getElementById("car");
+  var fill = document.getElementById("routeFill");
+  if (track && car && fill) {
+    var cps = Array.prototype.map.call(track.querySelectorAll(".cp"), function (el) {
+      return { el: el, section: document.getElementById(el.getAttribute("data-target")), p: 0 };
     });
+    var trackW = 0, maxScroll = 1;
+    var target = 0, current = 0, rafId = 0;
 
-    /* gentle 3D tilt toward the cursor on showcase cards */
-    var tiltEls = document.querySelectorAll(".card, .profile");
-    tiltEls.forEach(function (el) {
-      el.addEventListener("mouseenter", function () { el.style.transition = "transform 0.1s ease-out"; });
-      el.addEventListener("mousemove", function (e) {
-        var r = el.getBoundingClientRect();
-        var rx = (0.5 - (e.clientY - r.top) / r.height) * 6;
-        var ry = ((e.clientX - r.left) / r.width - 0.5) * 6;
-        el.style.transform = "perspective(900px) rotateX(" + rx.toFixed(2) +
-                             "deg) rotateY(" + ry.toFixed(2) + "deg) translateY(-6px)";
-      }, { passive: true });
-      el.addEventListener("mouseleave", function () {
-        el.style.transition = "";   // let the CSS transition ease it back
-        el.style.transform = "";
+    var progress = function () {
+      return Math.min(1, Math.max(0, window.scrollY / maxScroll));
+    };
+
+    var measure = function () {
+      trackW = track.clientWidth;
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      // a section's checkpoint is the progress value at which an anchor jump
+      // to it would land (its top minus the scroll padding), so the car
+      // reaches each dot exactly as that section arrives
+      var pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      cps.forEach(function (cp) {
+        if (!cp.section) return;
+        var top = cp.section.getBoundingClientRect().top + window.scrollY - pad;
+        cp.p = Math.min(1, Math.max(0, top / maxScroll));
+        cp.el.style.setProperty("--p", cp.p.toFixed(4));
+      });
+      target = progress();
+      render(reduceMotion.matches ? (current = target) : current);
+    };
+
+    var render = function (p) {
+      car.style.transform = "translate3d(" + (p * trackW).toFixed(1) + "px,0,0)";
+      fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+      var last = -1;
+      for (var i = 0; i < cps.length; i++) {
+        var passed = p >= cps[i].p - 0.002;
+        cps[i].el.classList.toggle("passed", passed);
+        if (passed) last = i;
+      }
+      for (var j = 0; j < cps.length; j++) cps[j].el.classList.toggle("current", j === last);
+    };
+
+    var step = function () {
+      var d = target - current;
+      if (Math.abs(d) < 0.0004) { current = target; render(current); rafId = 0; return; }
+      current += d * 0.16;
+      render(current);
+      rafId = requestAnimationFrame(step);
+    };
+
+    var onScroll = function () {
+      target = progress();
+      if (reduceMotion.matches) { current = target; render(current); return; }
+      if (!rafId) rafId = requestAnimationFrame(step);
+    };
+
+    // checkpoint clicks: Home goes to the very top
+    cps.forEach(function (cp) {
+      cp.el.addEventListener("click", function (e) {
+        if (cp.el.getAttribute("data-target") === "home") {
+          e.preventDefault();
+          window.scrollTo({ top: 0, behavior: reduceMotion.matches ? "auto" : "smooth" });
+        }
       });
     });
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    window.addEventListener("load", measure);
+    if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
+    measure();
+    current = target;
+    render(current);
   }
 })();

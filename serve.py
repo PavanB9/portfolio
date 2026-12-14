@@ -31,8 +31,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
-    socketserver.TCPServer.allow_reuse_address = True
-    with socketserver.TCPServer(("", PORT), Handler) as httpd:
+    socketserver.ThreadingTCPServer.allow_reuse_address = True
+    # threaded: one idle keep-alive connection must not block the next request
+    with socketserver.ThreadingTCPServer(("", PORT), Handler) as httpd:
         url = f"http://localhost:{PORT}/"
         print(f"\n  Pavan's portfolio is live at  {url}")
         print("  Press Ctrl+C to stop.\n")
