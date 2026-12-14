@@ -62,11 +62,13 @@
      all keep native scrolling. */
   var parallax = function () {};
   var smoothOn = window.matchMedia("(pointer: fine)").matches && !reduceMotion.matches;
+  var maxScroll = function () { return root.scrollHeight - window.innerHeight; };
+  var clamp = function (v) { return Math.max(0, Math.min(maxScroll(), v)); };
+  var glideTo = null; // set below when smooth scrolling is on
+
   if (smoothOn) {
     root.style.scrollBehavior = "auto";
-    var target = window.scrollY, current = window.scrollY, raf = 0, last = 0;
-    var maxScroll = function () { return root.scrollHeight - window.innerHeight; };
-    var clamp = function (v) { return Math.max(0, Math.min(maxScroll(), v)); };
+    var target = window.scrollY, current = window.scrollY, raf = 0, last = 0, onSettle = null;
 
     var step = function (now) {
       var dt = Math.min(64, now - last); last = now;
@@ -74,14 +76,19 @@
       if (Math.abs(target - current) < 0.5) current = target;
       window.scrollTo(0, current);
       parallax();
-      raf = current !== target ? requestAnimationFrame(step) : 0;
+      if (current !== target) { raf = requestAnimationFrame(step); return; }
+      raf = 0;
+      if (onSettle) { var cb = onSettle; onSettle = null; cb(); }
     };
     var start = function () {
       if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
     };
     var stop = function () {
       if (raf) cancelAnimationFrame(raf);
-      raf = 0; target = current = window.scrollY;
+      raf = 0; onSettle = null; target = current = window.scrollY;
+    };
+    glideTo = function (y, cb) {
+      current = window.scrollY; target = clamp(y); onSettle = cb || null; start();
     };
 
     window.addEventListener("wheel", function (e) {
@@ -91,6 +98,7 @@
       if (!dy || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       if (!raf) current = target = window.scrollY; // resync after any native scroll
+      onSettle = null;                              // the user took over: no highlight
       target = clamp(target + dy);
       start();
     }, { passive: false });
@@ -99,21 +107,61 @@
     window.addEventListener("keydown", stop);
     window.addEventListener("mousedown", function (e) { if (e.clientX >= root.clientWidth) stop(); });
     window.addEventListener("scroll", function () { if (!raf) target = current = window.scrollY; }, { passive: true });
-
-    // in-page links glide to their target (skip link keeps native focus behaviour)
-    document.addEventListener("click", function (e) {
-      var a = e.target.closest && e.target.closest('a[href^="#"]');
-      if (!a || a.classList.contains("skip") || e.metaKey || e.ctrlKey) return;
-      var id = a.getAttribute("href").slice(1);
-      var el = id ? document.getElementById(id) : null;
-      if (!el) return;
-      e.preventDefault();
-      current = window.scrollY;
-      target = clamp(el.getBoundingClientRect().top + window.scrollY - 12);
-      start();
-      if (history.replaceState) history.replaceState(null, "", "#" + id);
-    });
   }
+
+  /* ---------- In-page links: land near the top, then highlight ----------
+     Targets stop a little below the top edge (not flush), then the card
+     glows and pulses once so it is obvious which one you jumped to. */
+  var landOffset = function () { return Math.round(Math.min(140, window.innerHeight * 0.14)); };
+
+  // a section jump highlights its header card; anything else highlights itself
+  var flashTarget = function (el) {
+    if (el.classList.contains("tile")) return el;
+    return el.querySelector(".tile") || el;
+  };
+  var flash = function (el) {
+    var t = flashTarget(el);
+    t.classList.add("in");          // make sure a not-yet-revealed card is visible
+    t.classList.remove("flash");
+    void t.offsetWidth;             // restart the animation on repeat clicks
+    t.classList.add("flash");
+    t.addEventListener("animationend", function done() { t.classList.remove("flash"); t.removeEventListener("animationend", done); });
+  };
+
+  // native fallback (touch, reduced motion): smooth scroll, flash when it stops
+  var nativeTo = function (y, cb) {
+    var to = clamp(y);
+    if (Math.abs(window.scrollY - to) < 2) { cb(); return; }
+    window.scrollTo({ top: to, behavior: reduceMotion.matches ? "auto" : "smooth" });
+    var fired = false, timer;
+    var finish = function () {
+      if (fired) return; fired = true; clearTimeout(timer);
+      window.removeEventListener("scrollend", finish); cb();
+    };
+    window.addEventListener("scrollend", finish);
+    // browsers without scrollend: settle check
+    var lastY = -1;
+    timer = setTimeout(function poll() {
+      if (Math.abs(window.scrollY - lastY) < 1) finish();
+      else { lastY = window.scrollY; timer = setTimeout(poll, 120); }
+    }, 300);
+  };
+
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || a.classList.contains("skip") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    var id = a.getAttribute("href").slice(1);
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    e.preventDefault();
+    // layout position (offsetTop chain), so a card still mid reveal-transform is measured where it will rest
+    var y = 0;
+    for (var n = el; n; n = n.offsetParent) y += n.offsetTop;
+    var top = id === "main" ? 0 : y - landOffset();
+    var after = id === "main" ? function () {} : function () { flash(el); };
+    (glideTo || nativeTo)(top, after);
+    if (history.replaceState) history.replaceState(null, "", "#" + id);
+  });
 
   /* ---------- Reveal on scroll ----------
      Blocks below the first screen rise in once; siblings in the same row
