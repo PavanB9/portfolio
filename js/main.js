@@ -37,10 +37,12 @@
   function tick() {
     var now = new Date();
     if (timeEl) {
-      var hm = new Intl.DateTimeFormat("en-US", {
-        timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
-      }).format(now).split(":");
-      timeEl.innerHTML = hm[0] + '<span class="colon">:</span>' + hm[1];
+      var parts = {};
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ, hour: "numeric", minute: "2-digit", hour12: true
+      }).formatToParts(now).forEach(function (p) { parts[p.type] = p.value; });
+      timeEl.innerHTML = parts.hour + '<span class="colon">:</span>' + parts.minute +
+        '<span class="ampm">' + (parts.dayPeriod || "").toUpperCase() + '</span>';
     }
     if (diffEl) {
       // visitor offset in minutes east of UTC (getTimezoneOffset is west-positive)

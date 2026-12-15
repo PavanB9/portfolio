@@ -670,3 +670,4 @@ a.tile:hover .bigarrow { transform: translateY(5px); }
 .socials a { width: 36px; height: 36px; border-radius: 11px; }
 .socials svg { width: 17px; height: 17px; }
 @media (max-width: 380px) { .profile__foot { flex-wrap: wrap; } }
+.clock__time .ampm { font-size: 0.42em; margin-left: 8px; letter-spacing: 0.06em; color: var(--muted); vertical-align: 0.9em; }
