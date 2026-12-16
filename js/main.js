@@ -96,7 +96,6 @@
         entries.forEach(function (e) {
           var it = items.filter(function (x) { return x.el === e.target; })[0];
           it.on = e.isIntersecting;
-          if (it.scene) it.scene.classList.toggle("is-live", it.on);
         });
         queue();
       }, { rootMargin: "10% 0px" });
@@ -116,7 +115,9 @@
     var mode = "follow", tau = 120, onSettle = null;
     var tw = null; // timed glide: { from, to, t0, dur }
     function enabled() { return finePointer.matches && motionOK(); }
-    function easeInOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    // sine in-out: starts and lands softly, with a peak speed about half that of a cubic curve,
+    // so long trips do not strobe on 60 Hz screens
+    function easeInOut(t) { return 0.5 - Math.cos(Math.PI * t) / 2; }
 
     function step(now) {
       var dt = Math.min(64, now - last); last = now;
@@ -148,7 +149,8 @@
       var to = clamp(y), dist = Math.abs(to - window.scrollY);
       if (dist < 1) { if (cb) cb(); return; }
       mode = "tween"; target = to; current = window.scrollY;
-      tw = { from: current, to: to, t0: performance.now(), dur: Math.min(1100, 420 + dist * 0.12) };
+      // longer trips take a little longer, growing with the square root so far jumps stay brisk
+      tw = { from: current, to: to, t0: performance.now(), dur: Math.min(1200, 450 + Math.sqrt(dist) * 9) };
       onSettle = cb || null; start();
     }
 
@@ -195,38 +197,63 @@
   var reveals = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
   var revealAll = function () { reveals.forEach(function (el) { el.classList.add("in"); }); };
   // show everything between here and a destination at once, so nothing fades in mid-glide
+  // (all positions are read before any class changes, so this costs one layout, not one per card)
   var preReveal = function (top) {
-    var reach = top + window.innerHeight;
-    reveals.forEach(function (r) { if (!r.classList.contains("in") && docTop(r) < reach) r.classList.add("in", "instant"); });
+    var reach = Math.max(top, window.scrollY) + window.innerHeight;
+    reveals.filter(function (r) { return !r.classList.contains("in") && docTop(r) < reach; })
+      .forEach(function (r) { r.classList.add("in", "instant"); });
   };
 
   /* ---------- In-page jumps: land near the top, focus, spotlight ---------- */
   var mainEl = document.querySelector(".main");
   var jumps = (function () {
-    var token = 0, spotTimer = 0, clearTimer = 0, lit = null, pending = null;
+    var token = 0, spotTimer = 0, outTimer = 0, clearTimer = 0, lit = null, pending = null, fx = null;
     function cancel() { token++; if (pending) { pending(); pending = null; } }
     function target(el) { return el.classList.contains("tile") ? el : (el.querySelector(".tile") || el); }
+    // the glow and the sweeping beam: one overlay laid over the card, built once and reused
+    function overlay(t) {
+      if (!fx) {
+        fx = document.createElement("div");
+        fx.className = "landfx"; fx.setAttribute("aria-hidden", "true");
+        fx.innerHTML = '<span class="landfx__glow"></span><span class="landfx__ring"><i></i></span>';
+      }
+      var x = 0; for (var n = t; n; n = n.offsetParent) x += n.offsetLeft;
+      var w = t.offsetWidth, h = t.offsetHeight, cs = getComputedStyle(t);
+      fx.style.cssText = "left:" + x + "px;top:" + docTop(t) + "px;width:" + w + "px;height:" + h + "px;" +
+        "border-radius:" + cs.borderTopLeftRadius + ";--diag:" + Math.ceil(Math.hypot(w, h)) + "px;" +
+        "--hl:" + (cs.getPropertyValue("--acc").trim() || "#8ab4ff");
+      if (fx.parentNode) fx.parentNode.removeChild(fx);    // re-inserting restarts its animations
+      document.body.appendChild(fx);
+    }
     function land(el) {
       var t = target(el);
       if (lit && lit !== t) lit.classList.remove("landing");
       t.classList.add("in");
       t.classList.remove("landing");
+      overlay(t);
       void t.offsetWidth;                                   // restart on repeat clicks
       t.classList.add("landing"); lit = t;
       if (mainEl) {
-        mainEl.classList.add("spot");
-        clearTimeout(spotTimer);
-        spotTimer = setTimeout(function () { mainEl.classList.remove("spot"); }, 850);
+        clearTimeout(spotTimer); clearTimeout(outTimer);
+        mainEl.classList.remove("spot-out"); mainEl.classList.add("spot");
+        spotTimer = setTimeout(function () {                // neighbours fade back up, not snap
+          mainEl.classList.add("spot-out"); mainEl.classList.remove("spot");
+          outTimer = setTimeout(function () { mainEl.classList.remove("spot-out"); }, 550);
+        }, 900);
       }
       clearTimeout(clearTimer);
-      clearTimer = setTimeout(function () { t.classList.remove("landing"); }, 1500);
+      clearTimer = setTimeout(function () {
+        t.classList.remove("landing");
+        if (fx && fx.parentNode) fx.parentNode.removeChild(fx);
+      }, 1500);
     }
-    // fire cb as the page closes in on y: within about a fifth of the trip, never while the card is still off screen
+    // fire cb as the page settles onto y: in the last stretch of the trip, so the
+    // spotlight does not start while the page is still moving fast
     function whenNear(y, cb) {
       var to = clamp(y), total = Math.abs(window.scrollY - to), done = false, my = token;
       function cleanup() { done = true; window.removeEventListener("scroll", check); clearTimeout(guard); }
       function fire() { if (done) return; cleanup(); pending = null; if (my === token) cb(); }
-      function check() { if (Math.abs(window.scrollY - to) <= Math.min(Math.max(140, total * 0.22), window.innerHeight * 0.4)) fire(); }
+      function check() { if (Math.abs(window.scrollY - to) <= Math.min(Math.max(60, total * 0.08), 160)) fire(); }
       var guard = setTimeout(fire, 1500);
       window.addEventListener("scroll", check, { passive: true });
       pending = cleanup;
