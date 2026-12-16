@@ -215,13 +215,16 @@
       if (!fx) {
         fx = document.createElement("div");
         fx.className = "landfx"; fx.setAttribute("aria-hidden", "true");
-        fx.innerHTML = '<span class="landfx__glow"></span><span class="landfx__ring"><i></i></span>';
       }
       var x = 0; for (var n = t; n; n = n.offsetParent) x += n.offsetLeft;
       var w = t.offsetWidth, h = t.offsetHeight, cs = getComputedStyle(t);
+      var r = Math.max(0, (parseFloat(cs.borderTopLeftRadius) || 0) - 1);
       fx.style.cssText = "left:" + x + "px;top:" + docTop(t) + "px;width:" + w + "px;height:" + h + "px;" +
-        "border-radius:" + cs.borderTopLeftRadius + ";--diag:" + Math.ceil(Math.hypot(w, h)) + "px;" +
-        "--hl:" + (cs.getPropertyValue("--acc").trim() || "#8ab4ff");
+        "border-radius:" + cs.borderTopLeftRadius + ";--hl:" + (cs.getPropertyValue("--acc").trim() || "#8ab4ff");
+      // the beam path: the card's own rounded outline, 1px in so the 2px stroke sits on the border
+      var rect = '<rect x="1" y="1" width="' + (w - 2) + '" height="' + (h - 2) + '" rx="' + r + '" pathLength="100"';
+      fx.innerHTML = '<span class="landfx__glow"></span><svg class="landfx__beam" viewBox="0 0 ' + w + " " + h + '">' +
+        rect + ' class="b-glow"/>' + rect + ' class="b-tail"/>' + rect + ' class="b-head"/></svg>';
       if (fx.parentNode) fx.parentNode.removeChild(fx);    // re-inserting restarts its animations
       document.body.appendChild(fx);
     }
